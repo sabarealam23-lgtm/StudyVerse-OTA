@@ -1,0 +1,8 @@
+{
+  "name": "Remix StudyVerse",
+  "description": "An AI-powered learning platform designed for students to connect, study efficiently, and achieve their academic goals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

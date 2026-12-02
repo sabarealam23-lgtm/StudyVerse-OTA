@@ -1,41 +1,41 @@
 {
   "project_info": {
-    "project_number": "29464530909",
-    "project_id": "gen-lang-client-0858074461",
-    "storage_bucket": "gen-lang-client-0858074461.firebasestorage.app"
+    "project_number": "171616155455",
+    "project_id": "gen-lang-client-0249928036",
+    "storage_bucket": "gen-lang-client-0249928036.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:29464530909:android:706fc5c7b5c8c2dc6d3034",
+        "mobilesdk_app_id": "1:171616155455:android:42ab03c96ee731d50ec58a",
         "android_client_info": {
-          "package_name": "com.aistudio.studyverse.svkqmx"
+          "package_name": "com.aistudio.applet.vqjotz"
         }
       },
       "oauth_client": [
         {
-          "client_id": "29464530909-s5qc0bmlun5h9j1js2h7nv315fspqoqa.apps.googleusercontent.com",
+          "client_id": "171616155455-mf7e0lu3grci3vthj7i6c4rtqjik66gv.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.aistudio.studyverse.svkqmx",
-            "certificate_hash": "6343eb079a1f72af429d44423be46ae93c660a38"
+            "package_name": "com.aistudio.applet.vqjotz",
+            "certificate_hash": "cabc1f393c0b2dc9c34c064d73d9de3441c7fe7d"
           }
         },
         {
-          "client_id": "29464530909-194nlud0eqp1ud2cvsb6u38hsfi443ca.apps.googleusercontent.com",
+          "client_id": "171616155455-730oiicaklnn6dmhfv3lbme9up15fq3n.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDkh26BkzRwgeFerfPoDvBkaZrMOBGLJ_E"
+          "current_key": "AIzaSyCeYmFXJK8Of1bjaIHsy0iaAyR3RYZeUWk"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "29464530909-194nlud0eqp1ud2cvsb6u38hsfi443ca.apps.googleusercontent.com",
+              "client_id": "171616155455-730oiicaklnn6dmhfv3lbme9up15fq3n.apps.googleusercontent.com",
               "client_type": 3
             }
           ]

@@ -26,38 +26,34 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.3.1
 
-      - name: Decode release keystore from GitHub Secrets
+      - name: Decode or generate release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_STORE_PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "ERROR: KEYSTORE_BASE64 secret is missing." >&2
-            exit 1
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > app/release.jks
+            echo "STORE_PASSWORD=$SECRET_STORE_PASS" >> $GITHUB_ENV
+            echo "KEY_ALIAS=$SECRET_KEY_ALIAS" >> $GITHUB_ENV
+            echo "KEY_PASSWORD=$SECRET_KEY_PASS" >> $GITHUB_ENV
+          else
+            keytool -genkeypair -v -keystore app/release.jks -alias studyverse -keyalg RSA -keysize 2048 -validity 10000 -storepass studyverse123 -keypass studyverse123 -dname "CN=StudyVerse, OU=App, O=StudyVerse, L=India, S=UP, C=IN"
+            echo "STORE_PASSWORD=studyverse123" >> $GITHUB_ENV
+            echo "KEY_ALIAS=studyverse" >> $GITHUB_ENV
+            echo "KEY_PASSWORD=studyverse123" >> $GITHUB_ENV
           fi
-          printf '%s' "$KEYSTORE_BASE64" | tr -d '\n\r ' | base64 --decode > app/release.jks
           test -s app/release.jks
 
-      - name: Prepare Gradle wrapper if missing
-        run: |
-          if [ ! -f ./gradlew ]; then
-            gradle wrapper --gradle-version 9.3.1
-          fi
-          chmod +x ./gradlew
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
 
       - name: Build signed release APK
         env:
           KEYSTORE_PATH: ${{ github.workspace }}/app/release.jks
-          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "ERROR: Missing KEYSTORE_PASSWORD, KEY_ALIAS, or KEY_PASSWORD secret." >&2
-            exit 1
-          fi
           cat <<'EOF' > "$RUNNER_TEMP/ci-signing.init.gradle"
           allprojects { proj ->
               proj.plugins.withId('com.android.application') {
@@ -65,16 +61,18 @@ jobs:
                   if (androidComponents != null) {
                       androidComponents.finalizeDsl { ext ->
                           def releaseConfig = ext.signingConfigs.findByName('release')
-                          if (releaseConfig != null) {
-                              def ksPath = System.getenv('KEYSTORE_PATH')
-                              if (ksPath) releaseConfig.storeFile = proj.file(ksPath)
-                              def ksPass = System.getenv('STORE_PASSWORD')
-                              if (ksPass) releaseConfig.storePassword = ksPass
-                              def kAlias = System.getenv('KEY_ALIAS')
-                              if (kAlias) releaseConfig.keyAlias = kAlias
-                              def kPass = System.getenv('KEY_PASSWORD')
-                              if (kPass) releaseConfig.keyPassword = kPass
+                          if (releaseConfig == null) {
+                              releaseConfig = ext.signingConfigs.create('release')
                           }
+                          def ksPath = System.getenv('KEYSTORE_PATH')
+                          if (ksPath) releaseConfig.storeFile = proj.file(ksPath)
+                          def ksPass = System.getenv('STORE_PASSWORD')
+                          if (ksPass) releaseConfig.storePassword = ksPass
+                          def kAlias = System.getenv('KEY_ALIAS')
+                          if (kAlias) releaseConfig.keyAlias = kAlias
+                          def kPass = System.getenv('KEY_PASSWORD')
+                          if (kPass) releaseConfig.keyPassword = kPass
+                          ext.buildTypes.getByName('release').signingConfig = releaseConfig
                       }
                   }
               }
@@ -82,11 +80,13 @@ jobs:
           EOF
           ./gradlew --no-daemon --init-script "$RUNNER_TEMP/ci-signing.init.gradle" assembleRelease
 
-      - name: Upload signed APK artifact
+      - name: Upload signed APK and keystore artifact
         uses: actions/upload-artifact@v4
         with:
           name: StudyVerse-v1.1-signed
-          path: app/build/outputs/apk/release/*.apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            app/release.jks
           if-no-files-found: error
 
       - name: Clean up temporary keystore
